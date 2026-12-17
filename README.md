@@ -1,271 +1,72 @@
-# Project 03 – E-commerce OLTP Synthetic Data Generation
+
+# E-commerce OLTP Data Generator
 
 ## 1. Project Overview
 
-This project focuses on generating synthetic data for an E-commerce Online Transaction Processing (OLTP) system using Python and Faker, then loading the generated data into a PostgreSQL database.
+This project focuses on designing a relational database for an e-commerce system and generating synthetic data using **Python**, **Faker**, and **PostgreSQL**.
 
-The project simulates an e-commerce business environment with relational data across multiple entities, including brands, categories, sellers, customers, products, and promotions.
+The main objectives are:
 
-The generated dataset is designed to maintain referential integrity and follow the business rules defined in the project requirements.
+- Design a relational database for an e-commerce system.
+- Generate realistic synthetic data using Faker.
+- Maintain data integrity using primary and foreign keys.
+- Manage database connections using Python.
+- Validate generated data using SQL queries.
 
-**Project Scope:**
-- Generate synthetic data using Python and Faker.
-- Design and implement a relational database schema.
-- Establish relationships between tables using Primary Keys and Foreign Keys.
-- Load generated data into PostgreSQL.
-- Validate data consistency and integrity.
-- Prepare the dataset for downstream SQL operations in Project 04.
+---
 
-## 2. Objectives
-
-The main objectives of this project are:
-
-- Practice synthetic data generation using Python and Faker.
-- Apply relational database concepts in an E-commerce OLTP system.
-- Implement database constraints and relationships.
-- Handle Python-to-PostgreSQL data integration.
-- Generate realistic test data with consistent data types.
-- Implement audit columns for data tracking.
-- Perform data quality checks to ensure dataset reliability.
-
-## 3. Technology Stack
+## 2. Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Data generation and database interaction |
-| Faker | Synthetic data generation |
-| PostgreSQL | Relational database management |
-| psycopg2 | Python–PostgreSQL connectivity |
-| PyCharm | Python development environment |
-| SQL | Database creation, insertion, and validation |
+| **Python 3.12** | Data generation |
+| **PostgreSQL** | Relational database |
+| **Faker** | Synthetic data generation |
+| **psycopg2** | PostgreSQL connection |
+| **python-dotenv** | Environment variable management |
+| **SQL** | Database operations and data validation |
+| **Git & GitHub** | Version control |
 
-## 4. Database Design
+---
 
-The project implements an E-commerce OLTP database consisting of 9 tables.
+## 3. Database Design
 
-### 4.1 Core Tables
+The database consists of **9 tables**.
 
-| Table | Description |
-|---|---|
-| `brand` | Stores brand information. |
-| `category` | Stores product categories and hierarchical relationships. |
-| `seller` | Stores seller and shop information. |
-| `customer` | Stores customer information. |
-| `product` | Stores product details and relationships with brands, categories, and sellers. |
-| `promotion` | Stores promotional campaign information. |
-| `promotion_product` | Maps promotions to products. |
-| `"order"` | Stores customer order information. |
-| `order_item` | Stores individual items belonging to each order. |
+| Table | Description | Records |
+|---|---|---:|
+| `brand` | Product brands | 20 |
+| `category` | Parent and child categories | 25 |
+| `seller` | Seller information | 50 |
+| `customer` | Customer information | 30,000 |
+| `product` | Product information | 3,000 |
+| `promotion` | Promotion information | 30 |
+| `promotion_product` | Product-promotion relationships | 500 |
+| `orders` | Customer orders | Not generated |
+| `order_items` | Order details | Not generated |
 
-### 4.2 Relationships
+**Note:** Data generation for orders and order items is outside the scope of this project.
 
-The database follows a relational structure:
+### Audit Columns
 
-- One brand can be associated with multiple products.
-- One category can contain multiple products.
-- Categories support a two-level hierarchy: parent and child categories.
-- One seller can sell multiple products.
-- One customer can place multiple orders.
-- One order can contain multiple order items.
-- One product can appear in multiple order items.
-- Promotions and products have a many-to-many relationship through `promotion_product`.
+Each table includes audit columns to track data changes:
 
-### 4.3 Audit Columns
+- `created_at`
+- `created_by`
+- `updated_at`
+- `updated_by`
+- `is_deleted`
+- `deleted_at`
+- `deleted_by`
 
-In addition to the original schema, all tables include the following audit columns:
+These columns help track record creation, updates, and logical deletion.
 
-| Column | Description |
-|---|---|
-| `created_at` | Timestamp when the record was created. |
-| `created_by` | User or system that created the record. |
-| `updated_at` | Timestamp of the latest update. |
-| `updated_by` | User or system that performed the latest update. |
-| `is_deleted` | Indicates whether the record has been soft-deleted. |
-| `deleted_at` | Timestamp when the record was deleted. |
-| `deleted_by` | User or system that deleted the record. |
+---
 
-These columns support basic data auditing and soft-delete functionality.
+## 4. Project Structure
 
-## 5. Expected Data Volume
-
-The project generates synthetic data for 7 tables.
-
-| Table | Expected Records | Description |
-|---|---:|---|
-| `brand` | 20 | Brand information |
-| `category` | 25 | 5 parent categories and 20 subcategories |
-| `seller` | 50 | Vietnam-based sellers |
-| `customer` | 30,000 | Customer information |
-| `product` | 3,000 | Product information |
-| `promotion` | 30 | Promotional campaigns |
-| `promotion_product` | 500 | Promotion-product mappings |
-| **Total** | **33,625** | **Synthetic records** |
-
-**Data Time Window:** January 2025 – May 2025.
-
-**Note:** The `order` and `order_item` tables are part of the database schema but their data generation is deferred to Project 04 (SQL), according to the project requirements and instructor's guidance.
-
-## 6. Data Generation Process
-
-The data generation process is implemented using Python and Faker.
-
-### 6.1 Brand Data Generation
-
-- Generate 20 unique brand names.
-- Generate country information.
-- Insert generated records into the `brand` table.
-
-### 6.2 Category Data Generation
-
-- Generate 5 parent categories.
-- Generate 20 child categories.
-- Assign each child category to an existing parent category.
-- Maintain the category hierarchy using a self-referencing Foreign Key.
-
-### 6.3 Seller Data Generation
-
-- Generate 50 seller records.
-- Generate seller names, joining dates, seller types, and ratings.
-- Set seller country to Vietnam.
-
-### 6.4 Customer Data Generation
-
-- Generate 30,000 customer records.
-- Generate customer names, unique email addresses, phone numbers, gender, addresses, and cities.
-- Generate registration timestamps within the project time window.
-- Insert records in batches to improve database insertion efficiency.
-
-### 6.5 Product Data Generation
-
-- Generate 3,000 product records.
-- Generate product names, prices, stock quantities, ratings, and active statuses.
-- Retrieve existing IDs from `brand`, `category`, and `seller`.
-- Assign valid Foreign Keys to each product.
-- Insert records in batches.
-
-### 6.6 Promotion Data Generation
-
-- Generate 30 promotional campaigns.
-- Generate promotion names and promotion types.
-- Support two discount types: `percentage` and `fixed_amount`.
-- Generate discount values according to the discount type.
-- Ensure that `start_date` is not earlier than the date portion of `created_at`.
-- Ensure that `end_date` is not earlier than `start_date`.
-
-### 6.7 Promotion-Product Mapping Generation
-
-- Generate 500 promotion-product relationships.
-- Retrieve existing promotion and product IDs.
-- Ensure each promotion-product pair is unique.
-- Maintain referential integrity through Foreign Keys.
-
-## 7. Data Quality and Validation
-
-After data generation, SQL queries are used to validate the dataset.
-
-### 7.1 Record Count Validation
-
-Verify that each table contains the expected number of records.
-
-```sql
-SELECT 'brand' AS table_name, COUNT(*) AS total FROM brand
-UNION ALL
-SELECT 'category', COUNT(*) FROM category
-UNION ALL
-SELECT 'seller', COUNT(*) FROM seller
-UNION ALL
-SELECT 'customer', COUNT(*) FROM customer
-UNION ALL
-SELECT 'product', COUNT(*) FROM product
-UNION ALL
-SELECT 'promotion', COUNT(*) FROM promotion
-UNION ALL
-SELECT 'promotion_product', COUNT(*) FROM promotion_product;
-```
-
-### 7.2 Foreign Key Validation
-
-Check whether products reference valid brands, categories, and sellers.
-
-```sql
-SELECT COUNT(*) AS invalid_product
-FROM product p
-LEFT JOIN brand b ON p.brand_id = b.brand_id
-LEFT JOIN category c ON p.category_id = c.category_id
-LEFT JOIN seller s ON p.seller_id = s.seller_id
-WHERE b.brand_id IS NULL
-   OR c.category_id IS NULL
-   OR s.seller_id IS NULL;
-```
-
-Check promotion-product relationships:
-
-```sql
-SELECT COUNT(*) AS invalid_promotion_product
-FROM promotion_product pp
-LEFT JOIN promotion p
-    ON pp.promotion_id = p.promotion_id
-LEFT JOIN product pr
-    ON pp.product_id = pr.product_id
-WHERE p.promotion_id IS NULL
-   OR pr.product_id IS NULL;
-```
-
-Expected result: `0` invalid records.
-
-### 7.3 Duplicate Validation
-
-Check duplicate email addresses:
-
-```sql
-SELECT email, COUNT(*)
-FROM customer
-GROUP BY email
-HAVING COUNT(*) > 1;
-```
-
-Check duplicate phone numbers:
-
-```sql
-SELECT phone, COUNT(*)
-FROM customer
-GROUP BY phone
-HAVING COUNT(*) > 1;
-```
-
-Check duplicate promotion-product combinations:
-
-```sql
-SELECT promotion_id, product_id, COUNT(*)
-FROM promotion_product
-GROUP BY promotion_id, product_id
-HAVING COUNT(*) > 1;
-```
-
-Expected result: no duplicate records.
-
-### 7.4 Audit Column Validation
-
-Audit columns are also checked to ensure that required creation metadata is populated.
-
-Example:
-
-```sql
-SELECT
-    COUNT(*) AS total,
-    COUNT(created_at) AS created_at_count,
-    COUNT(created_by) AS created_by_count,
-    COUNT(is_deleted) AS is_deleted_count
-FROM customer;
-```
-
-## 8. Project Structure
-
-The project files are organized by responsibility:
-
-~~~text
-LeNgoQuangHieu_Lv1_Project3/
-│
+```text
+ecommerce-oltp-data-generator/
 ├── config/
 │   ├── __init__.py
 │   └── config.py
@@ -281,133 +82,184 @@ LeNgoQuangHieu_Lv1_Project3/
 │   ├── generate_product.py
 │   ├── generate_promotion.py
 │   └── generate_promotion_product.py
-│
+├── .env.example
+├── .gitignore
 ├── main.py
 ├── requirements.txt
-├── README.md
-└── .gitignore
-~~~
+└── README.md
+```
 
-**File descriptions:**
+---
 
-| File | Responsibility |
-|---|---|
-| config/config.py | Stores PostgreSQL connection configuration. |
-| database/connect.py | Establishes PostgreSQL connections. |
-| data_generation/ | Contains the scripts that create each dataset. |
-| main.py | Runs the generation steps in dependency order. |
-| requirements.txt | Lists the Python dependencies. |
-| .gitignore | Ignores virtual environments, IDE files, caches, and .env files. |
+## 5. Data Generation Workflow
 
-The database schema is created separately; this repository does not currently include a schema.sql file.
+```mermaid
+flowchart TD
+    A[Start] --> B[Connect to PostgreSQL]
+    B --> C[Generate Brands]
+    C --> D[Generate Categories]
+    D --> E[Generate Sellers]
+    E --> F[Generate Customers]
+    F --> G[Generate Products]
+    G --> H[Generate Promotions]
+    H --> I[Generate Promotion Products]
+    I --> J[Data Validation]
+```
 
-## 9. Installation and Setup
+Data is generated in a specific order to maintain **foreign key relationships** between tables.
 
-### 9.1 Prerequisites
+---
 
-Make sure the following software is installed:
+## 6. Installation and Configuration
 
-- Python
+### Prerequisites
+
+- Python 3.12
 - PostgreSQL
-- PyCharm (or another Python IDE)
+- Git
+- An existing e-commerce database schema
 
-### 9.2 Create a Virtual Environment
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/QuangHieu0712/ecommerce-oltp-data-generator.git
+cd ecommerce-oltp-data-generator
+```
+
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 9.3 Install Dependencies
-
-Install the project dependencies from `requirements.txt`:
+Activate the virtual environment using Git Bash on Windows:
 
 ```bash
-pip install -r requirements.txt
+source .venv/Scripts/activate
 ```
 
-The `requirements.txt` file contains the external libraries used directly by this project:
+### Step 3: Install Dependencies
 
-```text
-Faker==40.44.0
-psycopg2-binary==2.9.13
+```bash
+python -m pip install -r requirements.txt
 ```
 
-### 9.4 Configure Database Connection
+### Step 4: Configure Environment Variables
 
-Update config/config.py with your PostgreSQL connection information:
+Create a `.env` file from `.env.example`:
 
-```python
-DB_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "database": "ecommerce",
-    "user": "postgres",
-    "password": "YOUR_PASSWORD"
-}
+```bash
+cp .env.example .env
 ```
 
-Replace `YOUR_PASSWORD` with your local PostgreSQL password. Do not commit a real password.
+Update the database configuration:
 
-**Security note:** config/config.py is tracked by Git. Keep the password as a placeholder in commits; never commit a real database password. For a public portfolio, move credentials to environment variables before sharing the repository.
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=ecommerce
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
 
-## 10. Running the Project
+**Note:** The actual `.env` file is excluded from Git to protect database credentials.
 
-Make sure the PostgreSQL database and required tables have been created. Activate the virtual environment, then run the pipeline from the project root:
+### Step 5: Prepare the Database
 
-~~~bash
-python main.py
-~~~
+Create the PostgreSQL database and the required tables before running the data generation scripts.
 
-The entry point runs the generators in dependency order: brand, category, seller, customer, product, promotion, and promotion-product mapping.
-
-To run one generator by itself, use Python module mode from the project root. For example:
-
-~~~bash
-python -m data_generation.generate_brand
-~~~
-
-Product generation requires brand, category, and seller data. Promotion-product mapping requires both promotion and product data.
-
-## 11. Project Results
-
-The project successfully generates synthetic data for 7 E-commerce tables and loads the records into PostgreSQL.
-
-**Final dataset:**
-
-- 20 brands
-- 25 categories
-- 50 sellers
-- 30,000 customers
-- 3,000 products
-- 30 promotions
-- 500 promotion-product mappings
-
-**Total: 33,625 records.**
-
-The dataset maintains the required relational relationships and supports the business constraints defined in the project schema.
-
-## 12. Future Work
-
-The next stage is Project 04 – SQL, which will build on this database.
-
-Planned activities include:
-
-- Generating 5,000,000 order records.
-- Generating 17,500,000 order item records.
-- Working with large-scale transactional data.
-- Practicing SQL queries and data analysis.
-- Exploring monthly table partitioning.
+The SQL schema is managed separately and is not included in the current repository.
 
 ---
 
-**Project:** Project 03 – Python in Data  
-**Domain:** E-commerce  
-**Database:** PostgreSQL  
-**Programming Language:** Python  
-**Data Generation Library:** Faker
+## 7. Running the Project
+
+### Test Database Connection
+
+```bash
+python -m database.connect
+```
+
+Expected output:
+
+```text
+PostgreSQL connection successful!
+Database connection closed.
+```
+
+### Generate Synthetic Data
+
+```bash
+python main.py
+```
+
+The program executes the data generation modules in sequence.
+
+**Warning:** Running the program multiple times on an existing populated database may cause duplicate records or constraint violations. Use an empty, prepared database for a new generation run.
+
+---
+
+## 8. Data Validation
+
+SQL queries are used to verify the number of generated records.
+
+Example:
+
+```sql
+SELECT COUNT(*) FROM customer;
+
+SELECT COUNT(*) FROM product;
+
+SELECT COUNT(*) FROM brand;
+
+SELECT COUNT(*) FROM category;
+```
+
+### Project Results
+
+| Metric | Result |
+|---|---:|
+| Tables with generated data | **7** |
+| Customers | **30,000** |
+| Products | **3,000** |
+| Sellers | **50** |
+| Brands | **20** |
+| Categories | **25** |
+| Promotions | **30** |
+| Promotion-product relationships | **500** |
+| Total generated records | **33,625** |
+
+---
+
+## 9. Learning Outcomes
+
+Through this project, I gained hands-on experience in:
+
+- Relational database design.
+- Primary keys and foreign keys.
+- Synthetic data generation using Faker.
+- PostgreSQL database connections.
+- Data insertion using Python.
+- SQL queries and data validation.
+- Audit columns and logical deletion.
+- Python project organization.
+- Database configuration using environment variables.
+
+---
+
+## 10. Future Improvements
+
+- Generate data for orders and order items.
+- Include SQL scripts for database creation.
+- Improve data validation.
+- Optimize data generation and insertion.
+
+---
+
+## 11. Author
+
+**Le Ngo Quang Hieu**
+
+Aspiring Data Engineer
+
+**GitHub:** [QuangHieu0712](https://github.com/QuangHieu0712)

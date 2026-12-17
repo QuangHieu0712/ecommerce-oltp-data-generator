@@ -6,12 +6,12 @@ def connect_db():
     try:
         connection = psycopg2.connect(**DB_CONFIG)
 
-        print("Kết nối PostgreSQL thành công!")
+        print("PostgreSQL connection successful!")
 
         return connection
 
     except psycopg2.Error as error:
-        print("Lỗi kết nối PostgreSQL:", error)
+        print("PostgreSQL connection error:", error)
 
         return None
 
@@ -21,4 +21,4 @@ if __name__ == "__main__":
 
     if connection:
         connection.close()
-        print("Đã đóng kết nối database.")
+        print("Database connection closed.")
